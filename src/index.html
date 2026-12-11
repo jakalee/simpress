@@ -47,7 +47,7 @@
 <header id="topbar">
   <input id="doc-title" aria-label="문서 제목" spellcheck="false">
   <i class="sep"></i>
-  <details class="dd"><summary class="tb"><svg class="ic"><use href="#i-frame"/></svg>추가<svg class="ic chev"><use href="#i-chev"/></svg></summary>
+  <details class="dd"><summary class="tb" title="추가"><svg class="ic"><use href="#i-frame"/></svg>추가<svg class="ic chev"><use href="#i-chev"/></svg></summary>
     <div class="pop">
       <button data-act="newSlide"><b>새 슬라이드 (16:9)</b></button>
       <hr>
@@ -56,17 +56,17 @@
       <button data-act="frame" data-arg="rect">사각 프레임</button>
       <button data-act="frame" data-arg="hidden">숨은 프레임</button>
     </div></details>
-  <button class="tb" data-act="text"><svg class="ic"><use href="#i-text"/></svg>텍스트</button>
-  <details class="dd"><summary class="tb"><svg class="ic"><use href="#i-image"/></svg>이미지<svg class="ic chev"><use href="#i-chev"/></svg></summary>
+  <button class="tb" data-act="text" title="텍스트"><svg class="ic"><use href="#i-text"/></svg>텍스트</button>
+  <details class="dd"><summary class="tb" title="이미지"><svg class="ic"><use href="#i-image"/></svg>이미지<svg class="ic chev"><use href="#i-chev"/></svg></summary>
     <div class="pop"><button data-act="image">파일에서 (여러 장 가능)</button><button data-act="imageURL">주소로 넣기</button></div></details>
-  <details class="dd" id="dd-shape"><summary class="tb"><svg class="ic"><use href="#i-shape"/></svg>도형<svg class="ic chev"><use href="#i-chev"/></svg></summary>
+  <details class="dd" id="dd-shape"><summary class="tb" title="도형"><svg class="ic"><use href="#i-shape"/></svg>도형<svg class="ic chev"><use href="#i-chev"/></svg></summary>
     <div class="pop shapes" id="shape-pop"></div></details>
   <button class="tb" data-act="table" title="표"><svg class="ic"><use href="#i-table"/></svg>표</button>
   <button class="tb" data-act="chart" title="차트"><svg class="ic"><use href="#i-chart"/></svg>차트</button>
   <button class="tb" data-act="model" title="3D 모델 (GLB · STL · OBJ · STEP · IGES)"><svg class="ic"><use href="#i-cube"/></svg>3D</button>
   <details class="dd"><summary class="tb" title="웹 임베드: HTML 파일이나 웹 주소를 슬라이드 안에 띄웁니다"><svg class="ic"><use href="#i-web"/></svg>웹<svg class="ic chev"><use href="#i-chev"/></svg></summary>
     <div class="pop" id="embed-pop"><button data-act="embedFile">HTML 파일…</button><button data-act="embedURL">웹 주소(URL)…</button><hr></div></details>
-  <details class="dd"><summary class="tb"><svg class="ic"><use href="#i-video"/></svg>영상<svg class="ic chev"><use href="#i-chev"/></svg></summary>
+  <details class="dd"><summary class="tb" title="영상"><svg class="ic"><use href="#i-video"/></svg>영상<svg class="ic chev"><use href="#i-chev"/></svg></summary>
     <div class="pop"><button data-act="videoURL">YouTube·영상 주소</button><button data-act="videoFile">영상 파일</button></div></details>
   <button class="tb" id="btn-connect" data-act="connect" title="연결선: 두 객체를 차례로 누르면 이어지고, 객체를 옮기면 따라옵니다"><svg class="ic"><use href="#i-connect"/></svg>연결선</button>
   <button class="tb" id="btn-pen" data-act="pen" title="펜: 끌어서 자유롭게 그립니다"><svg class="ic"><use href="#i-pen"/></svg>펜</button>
@@ -79,7 +79,7 @@
   <span class="grow"></span>
   <button class="tb" data-act="setOverview" title="지금 보이는 화면을 발표의 시작·전체 화면으로 지정합니다"><svg class="ic"><use href="#i-target"/></svg>overview 지정</button>
   <button class="tb primary" data-act="run" title="테스트 실행 (⌘↵)"><svg class="ic"><use href="#i-play"/></svg>테스트 실행</button>
-  <button class="tb" data-act="exportHTML"><svg class="ic"><use href="#i-export"/></svg>HTML 내보내기</button>
+  <button class="tb" data-act="exportHTML" title="HTML 내보내기 (⇧⌘E)"><svg class="ic"><use href="#i-export"/></svg>HTML 내보내기</button>
 </header>
 
 <aside id="pathpanel">

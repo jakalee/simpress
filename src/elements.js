@@ -77,9 +77,9 @@ function makeObj(type, props) {
   const base = { id: uid(), type, x: 0, y: 0, z: 0, w: 100, h: 100, s: 1, rot: 0, rx: 0, ry: 0, opacity: 1 };
   if (type === 'text') Object.assign(base, { html: '', style: 'body', fs: TEXT_STYLES.body.fs, fw: 400, color: null, align: 'left', font: 'sans', auto: true });
   if (type === 'shape') Object.assign(base, { shape: 'rect', p: {}, fill: null, stroke: null, sw: 0, text: '', fs: 40, color: null, align: 'center', font: 'sans' });
-  if (type === 'table') Object.assign(base, { rows: [['항목', '내용', '비고'], ['', '', ''], ['', '', ''], ['', '', '']], head: true, stripe: true, fs: 30, color: null, fill: null, stroke: null, align: 'left', font: 'sans' });
+  if (type === 'table') Object.assign(base, { rows: [[tr('항목'), tr('내용'), tr('비고')], ['', '', ''], ['', '', ''], ['', '', '']], head: true, stripe: true, fs: 30, color: null, fill: null, stroke: null, align: 'left', font: 'sans' });
   if (type === 'chart') Object.assign(base, { kind: 'bar', title: '', fs: 28, font: 'sans', legend: true, labels: false, grid: true, anim: true,
-    data: [['항목', '2024', '2025'], ['1분기', '42', '55'], ['2분기', '58', '61'], ['3분기', '49', '72'], ['4분기', '66', '80']] });
+    data: [[tr('항목'), '2024', '2025'], [tr('1분기'), '42', '55'], [tr('2분기'), '58', '61'], [tr('3분기'), '49', '72'], [tr('4분기'), '66', '80']] });
   if (type === 'model') Object.assign(base, { asset: null, srcName: '', thumbA: null, thumbSig: '', partNames: [], bg: null, spin: true, speed: 1, orbit: true, anim: true, yaw: 30, pitch: 20, zoom: 1, exposure: 1, parts: {} });
   if (type === 'embed') Object.assign(base, { mode: 'html', html: '', url: '', srcName: '' });
   if (type === 'connector') Object.assign(base, { from: null, to: null, route: 'elbow', stroke: null, sw: 6, head: 'end', dash: false, d: '' });
@@ -350,17 +350,17 @@ function overviewRegion() {
   const b = boundsOf(doc.objects) || { x: 0, y: 0, z: 0, w: doc.W, h: doc.H, r: 0, rx: 0, ry: 0 };
   return { ...b, w: Math.max(b.w, 200) * 1.1, h: Math.max(b.h, 200) * 1.1 };
 }
-const SHAPE_NAMES = { rect: '사각형', ellipse: '원', triangle: '삼각형', diamond: '마름모', polygon: '다각형', star: '별', cross: '십자', pie: '부채꼴', donut: '도넛',
-  arrow: '화살표', arrow2: '좌우 화살표', chevron: '갈매기형', parallelogram: '평행사변형', trapezoid: '사다리꼴', callout: '설명선', terminal: '시작·끝', document: '문서', line: '선' };
+const SHAPE_NAMES = { rect: tr('사각형'), ellipse: tr('원'), triangle: tr('삼각형'), diamond: tr('마름모'), polygon: tr('다각형'), star: tr('별'), cross: tr('십자'), pie: tr('부채꼴'), donut: tr('도넛'),
+  arrow: tr('화살표'), arrow2: tr('좌우 화살표'), chevron: tr('갈매기형'), parallelogram: tr('평행사변형'), trapezoid: tr('사다리꼴'), callout: tr('설명선'), terminal: tr('시작·끝'), document: tr('문서'), line: tr('선') };
 const plainText = html => (new DOMParser().parseFromString(html || '', 'text/html').body.textContent || '').trim();
-const TYPE_NAMES = { image: '이미지', video: '영상', table: '표', chart: '차트', connector: '연결선', ink: '그리기', model: '3D 모델', sim: '시뮬레이션' };
+const TYPE_NAMES = { image: tr('이미지'), video: tr('영상'), table: tr('표'), chart: tr('차트'), connector: tr('연결선'), ink: tr('그리기'), model: tr('3D 모델'), sim: tr('시뮬레이션') };
 /* 레이어 목록에 보일 이름: 사용자가 붙인 이름 → 글 내용 → 종류 */
 function objLabel(o) {
   if (o.name) return o.name;
-  if (o.type === 'text') return plainText(o.html).slice(0, 40) || '텍스트';
-  if (o.type === 'frame') return o.slide ? '슬라이드' : '프레임';
-  if (o.type === 'shape') return plainText(o.text).slice(0, 30) || SHAPE_NAMES[o.shape] || '도형';
-  if (o.type === 'table') return plainText((o.rows[0] || []).join(' · ')).slice(0, 30) || '표';
+  if (o.type === 'text') return plainText(o.html).slice(0, 40) || tr('텍스트');
+  if (o.type === 'frame') return o.slide ? tr('슬라이드 {0}', '').trim() : tr('프레임');
+  if (o.type === 'shape') return plainText(o.text).slice(0, 30) || SHAPE_NAMES[o.shape] || tr('도형');
+  if (o.type === 'table') return plainText((o.rows[0] || []).join(' · ')).slice(0, 30) || tr('표');
   if (o.type === 'model') return o.srcName ? o.srcName.replace(/\.[^.]+$/, '') : '3D 모델';
   if (o.type === 'embed') return o.srcName || (o.mode === 'url' && o.url ? o.url.replace(/^https?:\/\//, '').slice(0, 40) : '웹 임베드');
   if (o.type === 'chart') return o.title || (CHART_KINDS.find(k => k[0] === o.kind) || ['', ''])[1] + ' 차트';

@@ -18,7 +18,7 @@ function chartData(o) {
   const rows = (o.data || []).filter(r => Array.isArray(r) && r.length);
   const head = rows[0] || ['', ''], body = rows.slice(1);
   const nSeries = Math.max(1, head.length - 1);
-  const series = Array.from({ length: nSeries }, (_, k) => ({ name: head[k + 1] || `계열 ${k + 1}`, vals: body.map(r => numOf(r[k + 1])) }));
+  const series = Array.from({ length: nSeries }, (_, k) => ({ name: head[k + 1] || tr('계열 {0}', k + 1), vals: body.map(r => numOf(r[k + 1])) }));
   const cats = body.map(r => r[0] ?? '');
   const xs = cats.map(numOf), xnum = cats.length > 1 && xs.every(Number.isFinite);
   return { head, cats, xs, xnum, series };

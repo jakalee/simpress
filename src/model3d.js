@@ -113,7 +113,7 @@ async function modelSnapshot(o) {
   const S = mvStage(L, g, { ...mvCfg(o), w, h }, w, h, R);
   if (S.mixer) S.mixer.update(0);
   R.render(S.scene, S.cam);
-  return { url: R.domElement.toDataURL('image/webp', 0.9), names: S.meshes.map((m, i) => (m.name || (m.parent && m.parent.name) || '').slice(0, 40) || `부품 ${i + 1}`) };
+  return { url: R.domElement.toDataURL('image/webp', 0.9), names: S.meshes.map((m, i) => (m.name || (m.parent && m.parent.name) || '').slice(0, 40) || tr('부품 {0}', i + 1)) };
 }
 /* 스냅샷 줄: 설정이 바뀐 모델만 다시 그림 (한 번에 하나씩) */
 const snapQ = new Set();
@@ -138,7 +138,7 @@ async function runSnaps() {
         if (sel.includes(o.id) && !$('#props .parts')) renderProps();
       } catch (err) {
         console.warn(err);
-        toast('3D 미리보기를 만들지 못했습니다 (인터넷 연결 확인): ' + err.message);
+        toast(tr('3D 미리보기를 만들지 못했습니다 (인터넷 연결 확인): ') + err.message);
       }
     }
   } finally { snapBusy = false; }
@@ -215,7 +215,7 @@ async function addModelFile(file, at) {
     queueSnap(o);
   } catch (err) {
     console.error(err);
-    toast('3D 모델을 불러오지 못했습니다: ' + err.message);
+    toast(tr('3D 모델을 불러오지 못했습니다: ') + err.message);
   }
 }
 

@@ -201,7 +201,7 @@ async function addImages(files, at) {
     doc.path.push(o.id); ids.push(o.id);
   }
   select(ids); commit(); renderPathList(); fitAll();
-  toast(`이미지 ${sorted.length}장을 격자로 놓고 경로에 연결했습니다`);
+  toast(tr('이미지 {0}장을 격자로 놓고 경로에 연결했습니다', sorted.length));
 }
 function addVideoObj(props) {
   const o = insertObj(makeObj('video', { ...slideFill(1280), ...props }));
@@ -334,7 +334,7 @@ function newSlide(layout) {
   doc.path.splice(at, 0, f.id);
   activeStep = at;
   select([f.id]); flyTo(regionOf(f), 700); commit(); renderPathList(true);
-  toast(`슬라이드 ${at + 1}을(를) 추가했습니다`);
+  toast(tr('슬라이드 {0}을(를) 추가했습니다', at + 1));
 }
 function dupSlide() {
   if (editing) endEdit();
@@ -353,7 +353,7 @@ async function delSlide() {
   const i = curStep(), f = getObj(doc.path[i]);
   if (!f) { toast('삭제할 슬라이드를 먼저 고르세요'); return; }
   const inner = f.type === 'frame' ? containedIn(f) : [];
-  const ok = await ask({ title: `슬라이드 ${i + 1} 삭제`, msg: inner.length ? `프레임과 안에 든 객체 ${inner.length}개를 함께 지웁니다.` : '이 슬라이드를 지웁니다.', ok: '삭제' });
+  const ok = await ask({ title: tr('슬라이드 {0} 삭제', i + 1), msg: inner.length ? tr('프레임과 안에 든 객체 {0}개를 함께 지웁니다.', inner.length) : '이 슬라이드를 지웁니다.', ok: '삭제' });
   if (!ok) return;
   removeObjs([f.id, ...inner.map(o => o.id)]);
   activeStep = Math.min(i, doc.path.length - 1);
@@ -483,7 +483,7 @@ const ACT = {
   codeSample() {
     const o = selObjs()[0];
     if (!o) return;
-    o.clickCode = 'let sum = 0;\nfor (let i = 1; i <= 10; i++) {\n  sum += i;\n}\nalert("1부터 10까지의 합은 " + sum + "입니다.");';
+    o.clickCode = 'let sum = 0;\nfor (let i = 1; i <= 10; i++) {\n  sum += i;\n}\n' + tr('alert("1부터 10까지의 합은 " + sum + "입니다.");');
     commit(); renderProps();
   },
   image: () => $('#file-image').click(), videoFile: () => $('#file-video').click(),
@@ -509,6 +509,13 @@ const ACT = {
   },
   run: runShow, closeShow,
   setOverview() { doc.overview = { x: cam.x, y: cam.y, z: cam.wz, w: vw / cam.z, h: vh / cam.z, r: cam.r, rx: cam.rx, ry: cam.ry }; commit(); syncOverlay(); renderPathList(); toast('현재 화면을 overview로 지정했습니다'); },
+  /* 언어 바꾸기: 지금 문서를 바로 저장한 뒤 새 언어로 다시 엶 */
+  async lang(l) {
+    if (l === LANG) return;
+    clearTimeout(saveTimer); await autosave();
+    try { localStorage.setItem('simpress-lang', l); } catch (e) { /* 저장소 막힘 */ }
+    location.reload();
+  },
   clearOverview() { doc.overview = null; commit(); syncOverlay(); renderPathList(); toast('overview를 자동(전체 맞춤)으로 되돌렸습니다'); },
   exportHTML: () => { if (editing) endEdit(); exportHTML(); }, saveJSON,
   open: () => $('#file-doc').click(),
@@ -592,7 +599,7 @@ const MENUS = [
     ['도형…', 'shapeMenu'], ['사각형', 'shape', 'rect'], ['원', 'shape', 'ellipse'], ['화살표', 'shape', 'arrow'], ['선', 'shape', 'line'], '-', ['표', 'table'], ['막대 차트', 'chart', 'bar'], ['꺾은선 차트', 'chart', 'line'], ['원 차트', 'chart', 'pie'], '-', ['3D 모델… (GLB·STL·OBJ·STEP·IGES)', 'model'], ['웹 임베드: HTML 파일…', 'embedFile'], ['웹 임베드: 웹 주소…', 'embedURL'], '-', ['연결선 잇기', 'connect'], ['펜으로 그리기', 'pen'], '-',
     ['이미지 파일…', 'image'], ['이미지 주소…', 'imageURL'], ['영상 주소…', 'videoURL'], ['영상 파일…', 'videoFile']]],
   ['슬라이드', [['처음부터 발표', 'runStart'], ['현재 슬라이드부터 발표', 'run', '', '⌘↵'], '-', ['새 슬라이드', 'newSlide'],
-    ...Object.entries(LAYOUTS).map(([k, L]) => ['  └ ' + L.name, 'newSlide', k]), ['템플릿으로 새 덱…', 'deckDialog'], ['AI로 덱 만들기…', 'aiDeck'], ['PDF 불러오기 (슬라이드로)…', 'pdfImport'], '-', ['현재 슬라이드 복제', 'dupSlide'], ['현재 슬라이드 삭제', 'delSlide'], '-',
+    ...Object.entries(LAYOUTS).map(([k, L]) => ['  └ ' + tr(L.name), 'newSlide', k]), ['템플릿으로 새 덱…', 'deckDialog'], ['AI로 덱 만들기…', 'aiDeck'], ['PDF 불러오기 (슬라이드로)…', 'pdfImport'], '-', ['현재 슬라이드 복제', 'dupSlide'], ['현재 슬라이드 삭제', 'delSlide'], '-',
     ['이전 슬라이드', 'prevSlide', '', 'PageUp'], ['다음 슬라이드', 'nextSlide', '', 'PageDown'], ['앞으로 옮기기', 'moveSlide', '-1'], ['뒤로 옮기기', 'moveSlide', '1'], '-',
     ['슬라이드 이름 바꾸기…', 'renameSlide'], ['경로 잇기 모드', 'path'], ['지금 화면을 경로에 추가', 'addView'], '-', ['슬라이드를 PDF로 내보내기', 'exportPDF']]],
   ['레이어', [['맨 앞으로', 'front', '', '⇧⌘]'], ['앞으로', 'forward', '', '⌘]'], ['뒤로', 'backward', '', '⌘['], ['맨 뒤로', 'back', '', '⇧⌘['], '-',
@@ -600,6 +607,7 @@ const MENUS = [
   ['보기', [['확대', 'zoomIn', '', '⌘='], ['축소', 'zoomOut', '', '⌘−'], ['전체 보기', 'fit', '', '⇧1'], ['선택 객체로 이동', 'view', '', '⇧2'], ['화면 회전 풀기', 'resetRot'], '-',
     ['슬라이드 패널', 'leftTab', 'slides'], ['레이어 패널', 'leftTab', 'layers'], ['미니맵 보이기/숨기기', 'toggleMini']]],
   ['도움말', [['키보드 단축키', 'help', '', '?']]],
+  [LANG === 'en' ? 'Language' : '언어', [[(LANG === 'ko' ? '✓ ' : '　 ') + '한국어', 'lang', 'ko'], [(LANG === 'en' ? '✓ ' : '　 ') + 'English', 'lang', 'en']]],
 ];
 const menuItems = items => items.map(it => it === '-' ? '<hr>'
   : `<button class="mi" data-act="${it[1]}"${it[2] ? ` data-arg="${esc(it[2])}"` : ''}><span>${esc(it[0])}</span>${it[3] ? `<kbd>${esc(it[3])}</kbd>` : ''}</button>`).join('');
@@ -664,7 +672,7 @@ function chartProps(o) {
     <label class="row"><span>제목</span><input type="text" data-p="title" value="${esc(o.title || '')}" placeholder="없음"></label>
     <h4>데이터 <span class="note" style="font-weight:400">— 첫 행은 이름, 첫 열은 항목</span></h4>
     <textarea data-p="csv" rows="7" spellcheck="false" class="mono" placeholder="엑셀에서 복사한 범위를 붙여넣으세요">${esc(gridText(o.data || []))}</textarea>
-    <p class="note">${rows}행 · 계열 ${Math.max(0, ((o.data || [])[0] || []).length - 1)}개${many ? ` · 점이 많아 그릴 때 ${CHART_MAX_POINTS}개 수준으로 줄입니다` : ''}</p>
+    <p class="note">${tr('{0}행 · 계열 {1}개', rows, Math.max(0, ((o.data || [])[0] || []).length - 1))}${many ? tr(' · 점이 많아 그릴 때 {0}개 수준으로 줄입니다', CHART_MAX_POINTS) : ''}</p>
     ${chk('범례', 'legend', true)}${chk('값 표시', 'labels', false)}${chk('격자', 'grid', true)}${chk('발표 때 애니메이션', 'anim', true)}
     <label class="row"><span>글자 크기</span><input type="number" data-p="fs" min="8" max="200" step="2" value="${o.fs}" style="width:84px"></label>
     <label class="row"><span>글꼴</span><select data-p="font"><option value="sans"${o.font === 'sans' ? ' selected' : ''}>고딕</option><option value="serif"${o.font === 'serif' ? ' selected' : ''}>명조</option><option value="mono"${o.font === 'mono' ? ' selected' : ''}>고정폭</option></select></label>
@@ -689,7 +697,7 @@ function modelProps(o) {
     <h4>보기</h4>
     <label class="row"><span>밝기</span><input type="range" data-p="exposure" min="0.2" max="2.5" step="0.05" value="${o.exposure}"></label>
     <label class="row"><span>배경</span><span class="bgset"><input type="checkbox" data-act="modelBg"${o.bg ? ' checked' : ''} title="배경색 쓰기"><input type="color" data-p="bg" value="${esc(o.bg || '#ffffff')}"${o.bg ? '' : ' disabled'}></span></label>
-    <h4>부품 <span class="note" style="font-weight:400">${names.length}개</span></h4>
+    <h4>부품 <span class="note" style="font-weight:400">${tr('{0}개', names.length)}</span></h4>
     ${names.length ? `<div class="parts">${rows}</div><div class="grid2"><button class="wide" data-act="partsShowAll">모두 보이기</button><button class="wide" data-act="partsReset">부품 설정 초기화</button></div>` : '<p class="note">스냅샷을 만든 뒤 부품 목록이 나옵니다.</p>'}
     <p class="note">발표 화면에서는 이 슬라이드에 들어올 때 실시간으로 돌고, 나가면 멈춥니다. 인터넷이 없으면 스냅샷이 대신 보입니다. 기울어진 슬라이드에서는 마우스 회전 방향이 어긋날 수 있습니다.</p>`;
 }
@@ -757,13 +765,13 @@ function fxProps(o) {
     <label class="row"><span>단계에 들어오면</span>${sel('enter', FX_ENTER, o.enter)}</label>
     <details class="fxcode"${String(o.enterCode || '').trim() ? ' open' : ''}><summary>단계에 들어오면 자바스크립트 실행 (고급)</summary>
       <textarea data-p="enterCode" rows="5" spellcheck="false" class="mono code" placeholder="여기에 코드를 입력하세요">${esc(o.enterCode || '')}</textarea>
-      <p class="note">이 객체가 속한 슬라이드(또는 경로 단계)에 들어올 때마다 실행됩니다. ${stepForObject(o) ? '' : '<b class="warn">지금은 어느 슬라이드에도 속하지 않아 실행되지 않습니다.</b>'} 쓸 수 있는 것은 위와 같습니다.</p>
+      <p class="note">${tr('이 객체가 속한 슬라이드(또는 경로 단계)에 들어올 때마다 실행됩니다.')} ${stepForObject(o) ? '' : `<b class="warn">${tr('지금은 어느 슬라이드에도 속하지 않아 실행되지 않습니다.')}</b>`} ${tr('쓸 수 있는 것은 위와 같습니다.')}</p>
     </details>
     <label class="row"><span>처음엔 숨김</span><input type="checkbox" data-act="toggleProp" data-arg="fxHidden"${o.fxHidden ? ' checked' : ''}></label>
     ${o.fxHidden ? '<p class="note">다른 객체의 "보이기/숨기기"로 나타나게 하세요. 편집 화면에서는 흐리게 보입니다.</p>' : ''}`;
 }
 function tableProps(o) {
-  const step = (label, act, n) => `<div class="row"><span>${label}</span><div class="stepper"><button data-act="${act}" data-arg="-1" title="${label} 빼기">−</button><b>${n}</b><button data-act="${act}" data-arg="1" title="${label} 더하기">+</button></div></div>`;
+  const step = (label, act, n) => `<div class="row"><span>${label}</span><div class="stepper"><button data-act="${act}" data-arg="-1" title="${tr('{0} 빼기', tr(label))}">−</button><b>${n}</b><button data-act="${act}" data-arg="1" title="${tr('{0} 더하기', tr(label))}">+</button></div></div>`;
   return `<h3>표</h3>${step('행', 'tblRow', o.rows.length)}${step('열', 'tblCol', o.rows[0].length)}
     <label class="row"><span>머리글 행</span><input type="checkbox" data-act="toggleProp" data-arg="head"${o.head ? ' checked' : ''}></label>
     <label class="row"><span>줄무늬</span><input type="checkbox" data-act="toggleProp" data-arg="stripe"${o.stripe ? ' checked' : ''}></label>
@@ -782,7 +790,7 @@ function thumbInner(r) {
 function renderPathList(scroll) {
   clearTimeout(thumbTimer);
   const box = $('#path-list');
-  const ov = `<div class="pi ov${activeStep < 0 ? ' on' : ''}" data-act="overviewGo"><b>◎</b>${thumbInner(overviewRegion())}<span>전체 보기${doc.overview ? '' : ' (자동)'}</span></div>`;
+  const ov = `<div class="pi ov${activeStep < 0 ? ' on' : ''}" data-act="overviewGo"><b>◎</b>${thumbInner(overviewRegion())}<span>${tr('전체 보기')}${doc.overview ? '' : tr(' (자동)')}</span></div>`;
   box.innerHTML = ov + doc.path.map((id, i) => {
     const o = getObj(id);
     if (!o) return '';
@@ -929,13 +937,13 @@ function renderProps() {
     <h4>조작법</h4><dl class="help"><dt>휠</dt><dd>확대·축소</dd><dt>배경 드래그</dt><dd>이동</dd><dt>더블클릭</dt><dd>글 쓰기</dd><dt>Shift+드래그</dt><dd>범위 선택</dd><dt>우클릭·⌥+드래그</dt><dd>시점 돌리기</dd><dt>방향키</dt><dd>경로 따라 이동</dd><dt>⌘↵</dt><dd>테스트 실행</dd><dt>발표 중 P</dt><dd>발표자 노트</dd><dt>?</dt><dd>단축키 전체 보기</dd></dl>`;
     return;
   }
-  if (!o) { p.innerHTML = `<h3>${list.length}개 선택</h3>${acts}<button class="wide" data-act="addPath">경로에 추가</button>`; return; }
+  if (!o) { p.innerHTML = `<h3>${tr('{0}개 선택', list.length)}</h3>${acts}<button class="wide" data-act="addPath">경로에 추가</button>`; return; }
   const inPath = doc.path.includes(o.id);
   const pathBtn = `<button class="wide" data-act="${inPath ? 'removePath' : 'addPath'}">${inPath ? '경로에서 빼기' : '경로에 추가'}</button>`;
   let h = '';
   if (o.type === 'frame') {
     const no = doc.path.indexOf(o.id);
-    h = `<h3>${o.slide ? `슬라이드${no >= 0 ? ' ' + (no + 1) : ''}` : '프레임'}</h3>
+    h = `<h3>${o.slide ? tr('슬라이드 {0}', no >= 0 ? no + 1 : '').trim() : '프레임'}</h3>
     <label class="row"><span>이름</span><input type="text" data-p="name" value="${esc(o.name || '')}" placeholder="${esc(stepTitle({ ...o, name: '' }))}"></label>
     ${seg('frameKind', [['bracket', '대괄호'], ['circle', '원'], ['rect', '사각'], ['hidden', '숨김']], o.frame)}${colorRow('선 색', 'color', o.color, cssColor('--c-accent'))}
     <label class="row"><span>채우기</span><input type="color" data-p="fill" value="${esc(o.fill || '#ffffff')}"><button class="mini" data-act="resetColor" data-arg="fill" title="채우기 없음">↺</button></label>
@@ -957,7 +965,7 @@ function renderProps() {
   if (o.type === 'embed') h = embedProps(o);
   if (o.type === 'image') h = `<h3>이미지</h3><label class="row"><span>모서리</span><input type="range" data-p="radius" min="0" max="200" value="${o.radius}"></label>`;
   if (o.type === 'video') h = `<h3>영상</h3><label class="row"><span>컨트롤바 숨기기</span><input type="checkbox" data-act="toggleProp" data-arg="noCtl"${o.noCtl ? ' checked' : ''}></label>
-    <p class="note">숨기면 영상을 클릭해서 재생·일시정지합니다.${o.yt ? ' YouTube 제목·로고 링크도 눌리지 않게 막습니다 (YouTube가 그리는 제목 표시 자체는 잠깐 보일 수 있음).' : ''}</p>
+    <p class="note">${tr('숨기면 영상을 클릭해서 재생·일시정지합니다.')}${o.yt ? tr(' YouTube 제목·로고 링크도 눌리지 않게 막습니다 (YouTube가 그리는 제목 표시 자체는 잠깐 보일 수 있음).') : ''}</p>
     <p class="note">편집 중에는 자리표시만 보이고, 테스트 실행과 내보낸 파일에서 재생됩니다.</p>`;
   if (FILLABLE.includes(o.type)) h += `<button class="wide" data-act="fillSlide">슬라이드에 꽉 채우기</button>`;
   if (o.type !== 'frame' && inPath) h += `<h4>발표자 노트</h4><textarea data-p="notes" rows="3" placeholder="발표 화면에서 P키로 봅니다">${esc(o.notes)}</textarea>`;
@@ -1028,7 +1036,7 @@ $('#file-html').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
   const o = selObjs().find(x => x.type === 'embed' && x.mode === 'html');
-  if (o) { o.html = await f.text(); o.srcName = f.name; commit(); renderObj(o); renderProps(); const r = relativeRefs(o.html); if (r.length) toast(`같은 폴더 파일 ${r.length}개는 불러올 수 없습니다`); }
+  if (o) { o.html = await f.text(); o.srcName = f.name; commit(); renderObj(o); renderProps(); const r = relativeRefs(o.html); if (r.length) toast(tr('같은 폴더 파일 {0}개는 불러올 수 없습니다', r.length)); }
   else addEmbedFile(f);
 });
 $('#embed-pop').insertAdjacentHTML('beforeend', '<h5 class="ph">예제 (p5.js)</h5>' + Object.entries(EMBED_EXAMPLES).map(([k, t]) => `<button data-act="embedExample" data-arg="${k}">${esc(t.name)}</button>`).join(''));
@@ -1053,7 +1061,7 @@ async function aiBuild(replace) {
   const key = $('#ai-deck').value;
   if (replace && doc.objects.length) {
     $('#adlg').close();
-    const ok = await ask({ title: 'AI 덱 만들기', msg: `지금 캔버스를 비우고 슬라이드 ${parsed.outline.length}장으로 새로 만듭니다. 지금 작업이 필요하면 먼저 JSON으로 저장하세요.`, ok: '새로 만들기' });
+    const ok = await ask({ title: 'AI 덱 만들기', msg: tr('지금 캔버스를 비우고 슬라이드 {0}장으로 새로 만듭니다. 지금 작업이 필요하면 먼저 JSON으로 저장하세요.', parsed.outline.length), ok: '새로 만들기' });
     if (!ok) { $('#adlg').showModal(); return; }
   } else $('#adlg').close();
   buildDeck(key, parsed.outline, { replace, title: parsed.title });
@@ -1064,7 +1072,7 @@ $('#ai-close').addEventListener('click', () => $('#adlg').close());
 $('#ai-answer').addEventListener('input', () => {
   const v = $('#ai-answer').value.trim();
   if (!v) { $('#ai-status').textContent = ''; return; }
-  try { const p = parseOutline(v); $('#ai-status').textContent = `✓ 슬라이드 ${p.outline.length}장: ${p.outline.map(c => LAYOUTS[c.layout].name).join(' · ')}`; }
+  try { const p = parseOutline(v); $('#ai-status').textContent = tr('✓ 슬라이드 {0}장: {1}', p.outline.length, p.outline.map(c => LAYOUTS[c.layout].name).join(' · ')); }
   catch (err) { $('#ai-status').textContent = '⚠ ' + err.message; }
 });
 /* 레이아웃 고르기 (새 슬라이드 ▾) */
@@ -1099,12 +1107,12 @@ async function openFile(f) {
     /* 남이 만든 파일의 자바스크립트는 발표 때 실행되므로, 출처를 믿을 때만 유지 */
     if (hasCode(d)) {
       const n = d.objects.filter(objHasCode).length;
-      const keep = await ask({ title: '자바스크립트가 들어 있는 파일', msg: `객체 ${n}개에 발표 중 실행되는 코드(누르면·단계에 들어오면)가 있습니다. 직접 만들었거나 믿을 수 있는 파일일 때만 유지하세요. 취소하면 코드를 지우고 엽니다.`, ok: '코드 유지' });
+      const keep = await ask({ title: '자바스크립트가 들어 있는 파일', msg: tr('객체 {0}개에 발표 중 실행되는 코드(누르면·단계에 들어오면)가 있습니다. 직접 만들었거나 믿을 수 있는 파일일 때만 유지하세요. 취소하면 코드를 지우고 엽니다.', n), ok: '코드 유지' });
       if (!keep) d.objects.forEach(o => { if (o.click === 'code') { o.click = 'none'; o.clickCode = ''; } o.enterCode = ''; });
     }
     loadDoc(d);
     autosave();
-    toast(`${f.name}을(를) 불러왔습니다`);
+    toast(tr('{0}을(를) 불러왔습니다', f.name));
   } catch (err) { toast('불러오기 실패: ' + err.message); }
 }
 $('#file-doc').addEventListener('change', e => { if (e.target.files[0]) openFile(e.target.files[0]); e.target.value = ''; });
@@ -1178,8 +1186,8 @@ window.addEventListener('keyup', e => { if (e.key === ' ') { spaceDown = false; 
 /* ── 처음 여는 사람을 위한 예제 ── */
 function sampleDoc() {
   const d = newDoc();
-  d.title = '캔버스 둘러보기';
-  const T = (html, x, y, style, s = 1, extra = {}) => makeObj('text', { html, x, y, style, s, fs: TEXT_STYLES[style].fs, fw: TEXT_STYLES[style].fw, align: 'center', ...extra });
+  d.title = tr('캔버스 둘러보기');
+  const T = (html, x, y, style, s = 1, extra = {}) => makeObj('text', { html: tr(html), x, y, style, s, fs: TEXT_STYLES[style].fs, fw: TEXT_STYLES[style].fw, align: 'center', ...extra });
   const F = (frame, x, y, w, h, s, rot = 0) => makeObj('frame', { frame, x, y, w, h, s, rot });
   const big = F('circle', 0, 0, 2000, 2000, 1.5);
   const hero = F('hidden', 0, -560, 1920, 1080, .78);
@@ -1209,6 +1217,16 @@ function sampleDoc() {
   d.path = [hero.id, a.id, b.id, deep.id, c.id, tilt.id];
   return d;
 }
+
+/* 도구 막대가 넘치면 단계적으로 줄임: ① 삽입 도구를 아이콘만 ② 그래도 넘치면 모두 아이콘만 (언어마다 글자 폭이 달라 직접 재서 정함) */
+function fitTopbar() {
+  const t = $('#topbar');
+  t.classList.remove('compact', 'tiny');
+  if (t.scrollWidth > t.clientWidth + 1) t.classList.add('compact');
+  if (t.scrollWidth > t.clientWidth + 1) t.classList.add('tiny');
+}
+window.addEventListener('resize', fitTopbar);
+fitTopbar();
 
 (async function boot() {
   vw = stage.clientWidth; vh = stage.clientHeight;

@@ -7,8 +7,8 @@ const P5_URL = 'https://cdn.jsdelivr.net/npm/p5@1.11.13/lib/p5.min.js';
 /* 예제 HTML (p5): 단진자 · 파동 · 입자 · 3상 회전 자계 · 빈 스케치 */
 const EMBED_EXAMPLES = {
   pendulum: {
-    name: '단진자',
-    params: [['length', '줄 길이', 0.3, 1, 0.01, 0.8], ['gravity', '중력', 0.1, 3, 0.05, 1], ['damping', '감쇠', 0, 0.02, 0.0005, 0.002], ['angle', '처음 각도(°)', 5, 170, 1, 60]],
+    name: tr('단진자'),
+    params: [['length', tr('줄 길이'), 0.3, 1, 0.01, 0.8], ['gravity', tr('중력'), 0.1, 3, 0.05, 1], ['damping', tr('감쇠'), 0, 0.02, 0.0005, 0.002], ['angle', tr('처음 각도(°)'), 5, 170, 1, 60]],
     code: `let a, v = 0;
 function setup() {
   createCanvas(W, H);
@@ -27,8 +27,8 @@ function draw() {
 }`,
   },
   wave: {
-    name: '파동',
-    params: [['amp', '진폭', 0.1, 1, 0.01, 0.7], ['wavelength', '파장', 0.1, 1.5, 0.01, 0.5], ['speed', '속도', 0, 3, 0.05, 1], ['standing', '정상파 보기(0/1)', 0, 1, 1, 0]],
+    name: tr('파동'),
+    params: [['amp', tr('진폭'), 0.1, 1, 0.01, 0.7], ['wavelength', tr('파장'), 0.1, 1.5, 0.01, 0.5], ['speed', tr('속도'), 0, 3, 0.05, 1], ['standing', tr('정상파 보기(0/1)'), 0, 1, 1, 0]],
     code: `let t = 0;
 function setup() { createCanvas(W, H); }
 function draw() {
@@ -46,8 +46,8 @@ function draw() {
 }`,
   },
   particles: {
-    name: '입자',
-    params: [['count', '개수', 10, 400, 10, 120], ['gravity', '중력', 0, 2, 0.05, 0.6], ['speed', '속도', 0.2, 4, 0.1, 1.5]],
+    name: tr('입자'),
+    params: [['count', tr('개수'), 10, 400, 10, 120], ['gravity', tr('중력'), 0, 2, 0.05, 0.6], ['speed', tr('속도'), 0.2, 4, 0.1, 1.5]],
     code: `let ps = [];
 function setup() {
   createCanvas(W, H);
@@ -66,8 +66,8 @@ function draw() {
 }`,
   },
   rotfield: {
-    name: '회전 자계 (3상)',
-    params: [['freq', '주파수', 0.1, 3, 0.05, 1], ['parts', '상별 자계 보기(0/1)', 0, 1, 1, 1]],
+    name: tr('회전 자계 (3상)'),
+    params: [['freq', tr('주파수'), 0.1, 3, 0.05, 1], ['parts', tr('상별 자계 보기(0/1)'), 0, 1, 1, 1]],
     code: `let t = 0;
 const cols = [[214, 75, 95], [63, 163, 107], [47, 111, 237]];
 function setup() { createCanvas(W, H); }
@@ -87,7 +87,7 @@ function draw() {
   }
   arrowTo(cx, cy, cx + sx, cy + sy, [30, 30, 30], 7); // 합성 자계: 크기 일정(1.5배), 방향만 회전
   noStroke(); fill(70); textSize(height * 0.045);
-  text('합성 자계 크기 = 상 하나 최대값의 ' + (Math.hypot(sx, sy) / R).toFixed(2) + '배', 24, height - 24);
+  text('${tr('합성 자계 크기 = 상 하나 최대값의 ')}' + (Math.hypot(sx, sy) / R).toFixed(2) + '${tr('배')}', 24, height - 24);
   t += 1;
 }
 function arrowTo(x1, y1, x2, y2, c, sw) {
@@ -98,8 +98,8 @@ function arrowTo(x1, y1, x2, y2, c, sw) {
 }`,
   },
   blank: {
-    name: '빈 스케치',
-    params: [['speed', '속도', 0, 3, 0.05, 1]],
+    name: tr('빈 스케치'),
+    params: [['speed', tr('속도'), 0, 3, 0.05, 1]],
     code: `function setup() {
   createCanvas(W, H);
 }
@@ -116,11 +116,11 @@ function exampleHTML(k) {
   const t = EMBED_EXAMPLES[k];
   const plines = t.params.map(([key, label, , , , v]) => `  ${key}: ${v},   // ${label}`).join('\n');
   return `<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><title>${t.name}</title>
+<html lang="${LANG}"><head><meta charset="utf-8"><title>${t.name}</title>
 <style>html,body{margin:0;overflow:hidden;background:#fff}canvas{display:block}</style>
 <script src="${P5_URL}"><\/script></head>
 <body><script>
-// ${t.name} — 아래 값을 바꿔 보세요
+// ${t.name} — ${tr('아래 값을 바꿔 보세요')}
 const P = {
 ${plines}
 };
@@ -151,7 +151,7 @@ async function addEmbedFile(file) {
   if (html.length > 2e6) toast('HTML이 커서 저장 파일도 그만큼 커집니다');
   const refs = relativeRefs(html);
   addEmbed({ mode: 'html', html, srcName: file.name });
-  if (refs.length) toast(`같은 폴더의 파일 ${refs.length}개(${refs.slice(0, 2).join(', ')}${refs.length > 2 ? ' …' : ''})는 불러올 수 없습니다. 한 파일로 합치거나 CDN 주소를 쓰세요`);
+  if (refs.length) toast(tr('같은 폴더의 파일 {0}개({1})는 불러올 수 없습니다. 한 파일로 합치거나 CDN 주소를 쓰세요', refs.length, refs.slice(0, 2).join(', ') + (refs.length > 2 ? ' …' : '')));
 }
 async function addEmbedURL() {
   const u = await ask({ title: '웹 페이지 임베드', msg: '임베드를 허용하는 사이트만 보입니다 (CodePen, p5 에디터 공유 링크, Desmos, GitHub Pages 등). 많은 포털·SNS는 막혀 있어 빈 칸이 됩니다.', input: 'https://…' });

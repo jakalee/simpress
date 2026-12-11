@@ -250,6 +250,8 @@ body.showing>*:not(#showlayer):not(svg):not(script):not(dialog){display:none!imp
 /* 좁은 창: 글자 없이 아이콘만 남겨 주요 버튼이 잘리지 않게 */
 @media (max-width:1240px){#save-state{display:none}#doc-title{width:96px}}
 @media (max-width:1120px){#topbar .tb:not(.primary){font-size:0;gap:0}#topbar .tb .chev{margin-left:1px}}
+#topbar.compact .tb:not(.primary):not(#btn-path):not([data-act=setOverview]):not([data-act=exportHTML]),#topbar.tiny .tb:not(.primary){font-size:0;gap:0}
+#topbar.compact .tb .chev,#topbar.tiny .tb .chev{margin-left:1px}
 @media (max-width:860px){body{grid-template-columns:150px minmax(0,1fr) 200px}#doc-title{display:none}.thumb{transform-origin:0 0}#minimap-box{display:none}}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
 .grid3 label{display:flex;flex-direction:column;gap:2px;color:var(--mute);font-size:11px}.grid3 input{width:100%;color:var(--ink);font-size:12.5px}

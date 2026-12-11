@@ -38,6 +38,8 @@ body.impress-mouse-timeout #impress-toolbar{display:none}
 .zc-alert button{float:right;padding:7px 18px;border:0;border-radius:8px;background:#2f6fed;color:#fff;font:inherit;cursor:pointer}
 `;
 
+/* 발표 화면 문구: 내보낼 때의 언어로 넣음 (JS 문자열로 안전하게) */
+const J = s => JSON.stringify(tr(s));
 const SHOW_RUNTIME = `
 (function(){
 /* 발표자 콘솔의 현재·다음 화면 안에서 실행 중인지: 콘솔은 '#step-1', 일반 실행은 '#/step-1' 주소를 씁니다 */
@@ -65,8 +67,8 @@ function addTool(label,title,fn){
   b.addEventListener('click',function(e){e.stopPropagation();fn();b.blur();});
   document.getElementById('impress-toolbar').dispatchEvent(new CustomEvent('impress:toolbar:appendChild',{bubbles:true,detail:{group:3,element:b}}));
 }
-addTool('전체','전체 보기 (O)',function(){api.goto('overview');});
-addTool('노트','발표자 노트 (P)',openConsole);
+addTool(${J('전체')},${J('전체 보기 (O)')},function(){api.goto('overview');});
+addTool(${J('노트')},${J('발표자 노트 (P)')},openConsole);
 /* 탐색기에서 고른 뒤 방향키가 목록이 아니라 발표를 움직이도록 */
 document.addEventListener('change',function(e){if(e.target.id==='impress-navigation-ui-select')e.target.blur();});
 /* 단계에 들어올 때: 차트 애니메이션, 객체 등장 효과(순서대로 조금씩 늦게)를 다시 재생 */
@@ -95,7 +97,7 @@ function fxClick(o){
 /* 사용자 자바스크립트: el(누른 객체), api(impress), byName('레이어 이름'), fx(요소,'pulse'|'shake')를 넘겨 실행 */
 function byName(n){return document.querySelector('.o[data-name="'+String(n).replace(/["\\\\]/g,'')+'"]');}
 function showErr(msg){
-  var b=document.createElement('div');b.textContent='스크립트 오류: '+msg;
+  var b=document.createElement('div');b.textContent=${J('스크립트 오류: ')}+msg;
   b.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99;padding:8px 14px;border-radius:8px;background:#c62828;color:#fff;font:13px sans-serif';
   document.body.appendChild(b);setTimeout(function(){b.remove();},4000);
 }
@@ -114,7 +116,7 @@ function closeAlert(){var a=document.querySelector('.zc-alert');if(a)a.remove();
 function runCode(o,attr){
   attr=attr||'data-code';
   var code=o.getAttribute(attr)||'';
-  if(!code.trim()){showErr('누르면 실행할 코드가 비어 있습니다 — 편집기에서 입력하세요');return;}
+  if(!code.trim()){showErr(${J('누르면 실행할 코드가 비어 있습니다 — 편집기에서 입력하세요')});return;}
   try{new Function('el','api','byName','fx','alert',code)(o,api,byName,function(el,k){if(el)replay(el,'fx-'+k);},uiAlert);}
   catch(err){console.error(err);showErr(err.message);}
 }
@@ -222,7 +224,7 @@ function buildShowHTML() {
   const run3D = has3D ? `<script type="module">${modelRuntime().replace(/<\/script/gi, '<\\/script')}<\/script>` : '';
   const runEmb = doc.objects.some(o => o.type === 'embed') ? `<script>${embedRuntime().replace(/<\/script/gi, '<\\/script')}<\/script>` : '';
   return `<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="${LANG}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(doc.title)}</title>
 <style>:root{${themeVars()};--pw:${doc.W}px;--ph:${doc.H}px}${OBJ_CSS}${SHOW_CSS}</style>${head3D}</head>
 <body class="impress-not-supported">
@@ -253,7 +255,7 @@ function buildPrintHTML() {
     const objs = doc.objects.filter(o => !o.fxHidden && Math.hypot(o.x - r.x, o.y - r.y) < reach + Math.hypot(o.w, o.h) * o.s / 2);
     return `<section class="page"><div class="pw" style="transform:translate(${W / 2}px,${H / 2}px) scale(${k}) perspective(${d}px) rotateZ(${-(r.r || 0)}deg) rotateY(${-(r.ry || 0)}deg) rotateX(${-(r.rx || 0)}deg) translate3d(${-r.x}px,${-r.y}px,${-(r.z || 0)}px)">${objs.map(o => objHTML(o, 'print', srcOf)).join('')}</div></section>`;
   }).join('\n');
-  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${esc(doc.title)}</title>
+  return `<!doctype html><html lang="${LANG}"><head><meta charset="utf-8"><title>${esc(doc.title)}</title>
 <style>:root{${themeVars()}}${OBJ_CSS}
 @page{size:${W}px ${H}px;margin:0}
 html,body{margin:0;padding:0;background:var(--c-bg)}
@@ -266,7 +268,7 @@ html,body{margin:0;padding:0;background:var(--c-bg)}
 async function exportPDF() {
   if (editing) endEdit();
   const n = doc.path.length || 1;
-  toast(`슬라이드 ${n}장을 PDF로 준비하는 중… 인쇄 창에서 'PDF로 저장'을 고르세요`);
+  toast(tr("슬라이드 {0}장을 PDF로 준비하는 중… 인쇄 창에서 'PDF로 저장'을 고르세요", n));
   const f = document.createElement('iframe');
   f.style.cssText = `position:fixed;left:-${doc.W + 100}px;top:0;width:${doc.W}px;height:${doc.H}px;border:0`;
   document.body.appendChild(f);

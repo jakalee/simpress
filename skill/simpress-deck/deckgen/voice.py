@@ -218,6 +218,8 @@ RUNTIME = r"""
 if(document.body.classList.contains('zc-preview'))return;            // 발표자 콘솔 미리보기 안에서는 끔
 var V=JSON.parse(document.getElementById('zc-voice-data').textContent);
 var api=impress();
+var EN=!/^ko/i.test(document.documentElement.lang||'');   // 내보낸 발표 화면의 언어를 따름
+var M=EN?{tap:'🔊 Click to turn on the voice',off:'Stop autoplay (A)',on:'Autoplay with voice (A)'}:{tap:'🔊 클릭하면 음성이 나옵니다',off:'자동 진행 끄기 (A)',on:'자동 진행 — 음성 (A)'};
 var playing=false,timer=null,audio=new Audio(),urls={};
 function src(id){                                                     // base64 → blob URL (한 번만)
   if(!urls[id]){var b=atob(V.steps[id].mp3),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
@@ -244,14 +246,14 @@ function run(step){
 }
 function needClick(){                                                 // 브라우저 자동재생 차단: 한 번 클릭하면 소리 시작
   if(document.getElementById('zc-voice-tap'))return;
-  var d=document.createElement('div');d.id='zc-voice-tap';d.textContent='🔊 클릭하면 음성이 나옵니다';
+  var d=document.createElement('div');d.id='zc-voice-tap';d.textContent=M.tap;
   d.style.cssText='position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6vh;cursor:pointer;font:600 18px -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#fff;text-shadow:0 1px 6px #000';
   d.addEventListener('click',function(e){e.stopPropagation();d.remove();run(document.querySelector('.step.active'));},true);
   document.body.appendChild(d);
 }
 var btn=document.getElementById('impress-autoplay-playpause');
 if(btn){var nb=btn.cloneNode(true);btn.parentNode.replaceChild(nb,btn);btn=nb;}  // 기본 타이머 autoplay 대신 음성 길이로 진행
-function label(){if(btn){btn.innerHTML=playing?'||':'&#9654;';btn.title=playing?'자동 진행 끄기 (A)':'자동 진행 — 음성 (A)';}}
+function label(){if(btn){btn.innerHTML=playing?'||':'&#9654;';btn.title=playing?M.off:M.on;}}
 function toggle(on){playing=on===undefined?!playing:on;label();if(playing)run(document.querySelector('.step.active'));else stop();}
 if(btn)btn.addEventListener('click',function(e){e.stopPropagation();toggle();btn.blur();});
 document.addEventListener('keydown',function(e){if(e.code==='KeyA'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.repeat)toggle();});

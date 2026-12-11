@@ -3,13 +3,13 @@
    · 덱 템플릿: 테마 + 프레임 모양 + 캔버스 배치(가로 줄·격자·방사형 줌·3D 계단) + 기본 개요.
    · AI 덱 만들기도 같은 개요 형식(outline)을 받아 이 엔진으로 만듭니다. */
 const LAYOUTS = {
-  title: { name: '표지', icon: [['t', .5, .42, .5, .09], ['l', .5, .55, .14, .012], ['s', .5, .64, .34, .04]] },
-  section: { name: '섹션', icon: [['b', .09, .5, .012, .3], ['s', .2, .38, .08, .04, 'l'], ['t', .2, .52, .55, .09, 'l']] },
-  bullets: { name: '제목 + 글머리표', icon: [['t', .08, .16, .5, .07, 'l'], ['d', .08, .38, .6, .035], ['d', .08, .52, .55, .035], ['d', .08, .66, .5, .035]] },
-  two: { name: '2단', icon: [['t', .08, .16, .5, .07, 'l'], ['d', .08, .42, .37, .035], ['d', .08, .56, .32, .035], ['d', .55, .42, .37, .035], ['d', .55, .56, .32, .035]] },
-  imageText: { name: '이미지 + 글', icon: [['t', .08, .16, .5, .07, 'l'], ['i', .08, .3, .4, .55], ['d', .55, .42, .37, .035], ['d', .55, .56, .32, .035]] },
-  closing: { name: '마무리', icon: [['t', .5, .45, .4, .09], ['s', .5, .6, .3, .04]] },
-  blank: { name: '빈 슬라이드', icon: [] },
+  title: { name: tr('표지'), icon: [['t', .5, .42, .5, .09], ['l', .5, .55, .14, .012], ['s', .5, .64, .34, .04]] },
+  section: { name: tr('섹션'), icon: [['b', .09, .5, .012, .3], ['s', .2, .38, .08, .04, 'l'], ['t', .2, .52, .55, .09, 'l']] },
+  bullets: { name: tr('제목 + 글머리표'), icon: [['t', .08, .16, .5, .07, 'l'], ['d', .08, .38, .6, .035], ['d', .08, .52, .55, .035], ['d', .08, .66, .5, .035]] },
+  two: { name: tr('2단'), icon: [['t', .08, .16, .5, .07, 'l'], ['d', .08, .42, .37, .035], ['d', .08, .56, .32, .035], ['d', .55, .42, .37, .035], ['d', .55, .56, .32, .035]] },
+  imageText: { name: tr('이미지 + 글'), icon: [['t', .08, .16, .5, .07, 'l'], ['i', .08, .3, .4, .55], ['d', .55, .42, .37, .035], ['d', .55, .56, .32, .035]] },
+  closing: { name: tr('마무리'), icon: [['t', .5, .45, .4, .09], ['s', .5, .6, .3, .04]] },
+  blank: { name: tr('빈 슬라이드'), icon: [] },
 };
 /* 레이아웃 글자 크기는 발표용 기준 (1080p에서 본문 약 48px) — 편집 중 직접 쓰는 글(TEXT_STYLES)과 따로 둠 */
 const LAYOUT_FS = { cover: 120, section: 110, title: 76, body: 48, sub: 48, kicker: 44 };
@@ -35,38 +35,38 @@ function applyLayout(f, key, c = {}) {
   const H = doc.H, W = doc.W, made = [];
   const T = (html, o) => html ? made.push(slideText(f, html, o)) : null;
   const shape = (u, v, w, h, props) => made.push(slidePut(f, u * W - W / 2, v * H - H / 2, { type: 'shape', w: w * W, h: h * H, ...props }));
-  const head = (t) => T(esc(t || '제목'), { u: .08, v: .16, w: .84, style: 'title', fs: fit(t, LAYOUT_FS.title, 26) });
+  const head = (t) => T(esc(t || tr('제목')), { u: .08, v: .16, w: .84, style: 'title', fs: fit(t, LAYOUT_FS.title, 26) });
   switch (key) {
     case 'title':
       /* 가운데 제목도 폭을 정해 두어 길면 줄바꿈 (슬라이드 밖으로 넘치지 않게) */
-      T(esc(c.title || '발표 제목'), { u: .5, v: .4, w: .84, style: 'title', fs: fit(c.title, LAYOUT_FS.cover, 14), align: 'center' });
+      T(esc(c.title || tr('발표 제목')), { u: .5, v: .4, w: .84, style: 'title', fs: fit(c.title, LAYOUT_FS.cover, 14), align: 'center' });
       shape(.5, .56, .12, .012, { shape: 'rect', p: { r: .5 } });
-      T(esc(c.sub || '부제목 · 발표자 · 날짜'), { u: .5, v: .65, w: .8, style: 'sub', fs: LAYOUT_FS.sub, fw: 500, align: 'center' });
+      T(esc(c.sub || tr('부제목 · 발표자 · 날짜')), { u: .5, v: .65, w: .8, style: 'sub', fs: LAYOUT_FS.sub, fw: 500, align: 'center' });
       break;
     case 'section':
       shape(.09, .5, .012, .3, { shape: 'rect', p: { r: .5 } });
       T(esc(c.kicker || '01'), { u: .14, v: .38, w: .5, style: 'sub', fs: LAYOUT_FS.kicker });
-      T(esc(c.title || '섹션 제목'), { u: .14, v: .52, w: .76, style: 'title', fs: fit(c.title, LAYOUT_FS.section, 16) });
+      T(esc(c.title || tr('섹션 제목')), { u: .14, v: .52, w: .76, style: 'title', fs: fit(c.title, LAYOUT_FS.section, 16) });
       break;
     case 'bullets':
       head(c.title);
-      T(bulletsHTML(c.bullets || ['첫 번째 요점', '두 번째 요점', '세 번째 요점']), { u: .08, v: .55, w: .84, fs: LAYOUT_FS.body });
+      T(bulletsHTML(c.bullets || [tr('첫 번째 요점'), tr('두 번째 요점'), tr('세 번째 요점')]), { u: .08, v: .55, w: .84, fs: LAYOUT_FS.body });
       break;
     case 'two': {
       head(c.title);
-      const col = (u, x) => T((x.head ? `<b>${esc(x.head)}</b>` : '') + bulletsHTML(x.bullets || ['요점', '요점']), { u, v: .56, w: .38, fs: LAYOUT_FS.body });
-      col(.08, c.left || { head: '왼쪽', bullets: ['요점 1', '요점 2'] });
-      col(.54, c.right || { head: '오른쪽', bullets: ['요점 1', '요점 2'] });
+      const col = (u, x) => T((x.head ? `<b>${esc(x.head)}</b>` : '') + bulletsHTML(x.bullets || [tr('요점'), tr('요점')]), { u, v: .56, w: .38, fs: LAYOUT_FS.body });
+      col(.08, c.left || { head: tr('왼쪽'), bullets: [tr('요점 1'), tr('요점 2')] });
+      col(.54, c.right || { head: tr('오른쪽'), bullets: [tr('요점 1'), tr('요점 2')] });
       break;
     }
     case 'imageText':
       head(c.title);
-      shape(.28, .58, .4, .52, { shape: 'rect', p: { r: .04 }, fill: '#c9d0da', text: '이미지를 넣으세요<br>(이 상자를 지우고 이미지를 놓기)', fs: 30, color: '#5b6573' });
-      T(bulletsHTML(c.bullets || ['설명 1', '설명 2']), { u: .54, v: .56, w: .38, fs: LAYOUT_FS.body });
+      shape(.28, .58, .4, .52, { shape: 'rect', p: { r: .04 }, fill: '#c9d0da', text: tr('이미지를 넣으세요<br>(이 상자를 지우고 이미지를 놓기)'), fs: 30, color: '#5b6573' });
+      T(bulletsHTML(c.bullets || [tr('설명 1'), tr('설명 2')]), { u: .54, v: .56, w: .38, fs: LAYOUT_FS.body });
       break;
     case 'closing':
-      T(esc(c.title || '감사합니다'), { u: .5, v: .45, w: .84, style: 'title', fs: fit(c.title, LAYOUT_FS.cover, 14), align: 'center' });
-      T(esc(c.sub || '질문과 토론'), { u: .5, v: .6, w: .8, style: 'sub', fs: LAYOUT_FS.sub, fw: 500, align: 'center' });
+      T(esc(c.title || tr('감사합니다')), { u: .5, v: .45, w: .84, style: 'title', fs: fit(c.title, LAYOUT_FS.cover, 14), align: 'center' });
+      T(esc(c.sub || tr('질문과 토론')), { u: .5, v: .6, w: .8, style: 'sub', fs: LAYOUT_FS.sub, fw: 500, align: 'center' });
       break;
   }
   if (c.notes) f.notes = String(c.notes);
@@ -78,19 +78,19 @@ function makeSlideFrame(pos, frameKind) {
 
 /* ── 덱 템플릿 ── */
 const DECKS = {
-  clean: { name: '깔끔한 비즈니스', desc: '흰 바탕 · 사각 프레임 · 가로로 이어지는 흐름', theme: 0, frame: 'rect', arrange: 'row' },
-  dark: { name: '다크 테크', desc: '어두운 바탕 · 프레임 없이 · 격자 배치', theme: 3, frame: 'hidden', arrange: 'grid' },
-  chalk: { name: '칠판 강의', desc: '칠판 테마 · 대괄호 프레임 · 가로 흐름', theme: 2, frame: 'bracket', arrange: 'row' },
-  zoom: { name: '줌 스토리', desc: '표지를 가운데 크게, 나머지를 둘레에 — 확대·축소로 이동', theme: 1, frame: 'rect', arrange: 'radial' },
-  stairs: { name: '3D 계단', desc: '깊이를 따라 비스듬히 내려가는 입체 배치', theme: 5, frame: 'rect', arrange: 'stairs' },
+  clean: { name: tr('깔끔한 비즈니스'), desc: tr('흰 바탕 · 사각 프레임 · 가로로 이어지는 흐름'), theme: 0, frame: 'rect', arrange: 'row' },
+  dark: { name: tr('다크 테크'), desc: tr('어두운 바탕 · 프레임 없이 · 격자 배치'), theme: 3, frame: 'hidden', arrange: 'grid' },
+  chalk: { name: tr('칠판 강의'), desc: tr('칠판 테마 · 대괄호 프레임 · 가로 흐름'), theme: 2, frame: 'bracket', arrange: 'row' },
+  zoom: { name: tr('줌 스토리'), desc: tr('표지를 가운데 크게, 나머지를 둘레에 — 확대·축소로 이동'), theme: 1, frame: 'rect', arrange: 'radial' },
+  stairs: { name: tr('3D 계단'), desc: tr('깊이를 따라 비스듬히 내려가는 입체 배치'), theme: 5, frame: 'rect', arrange: 'stairs' },
 };
 const DEMO_OUTLINE = [
-  { layout: 'title', title: '발표 제목', sub: '부제목 · 발표자 · 날짜' },
-  { layout: 'section', kicker: '01', title: '배경과 목표' },
-  { layout: 'bullets', title: '핵심 내용', bullets: ['첫 번째 요점', '두 번째 요점', '세 번째 요점'] },
-  { layout: 'two', title: '비교', left: { head: '기존 방식', bullets: ['특징 1', '특징 2'] }, right: { head: '새 방식', bullets: ['특징 1', '특징 2'] } },
-  { layout: 'imageText', title: '사례', bullets: ['설명 1', '설명 2'] },
-  { layout: 'closing', title: '감사합니다', sub: '질문과 토론' },
+  { layout: 'title', title: tr('발표 제목'), sub: tr('부제목 · 발표자 · 날짜') },
+  { layout: 'section', kicker: '01', title: tr('배경과 목표') },
+  { layout: 'bullets', title: tr('핵심 내용'), bullets: [tr('첫 번째 요점'), tr('두 번째 요점'), tr('세 번째 요점')] },
+  { layout: 'two', title: tr('비교'), left: { head: tr('기존 방식'), bullets: [tr('특징 1'), tr('특징 2')] }, right: { head: tr('새 방식'), bullets: [tr('특징 1'), tr('특징 2')] } },
+  { layout: 'imageText', title: tr('사례'), bullets: [tr('설명 1'), tr('설명 2')] },
+  { layout: 'closing', title: tr('감사합니다'), sub: tr('질문과 토론') },
 ];
 /* 배치: 슬라이드 i의 위치·배율·기울기 */
 function arrangeSlides(kind, n) {
@@ -135,11 +135,36 @@ function buildDeck(key, outline, opts = {}) {
   }
   activeStep = 0;
   renderAll(); commit(); renderPathList(); fitAll(600);
-  toast(`'${T.name}' 템플릿으로 슬라이드 ${outline.length}장을 만들었습니다`);
+  toast(tr("'{0}' 템플릿으로 슬라이드 {1}장을 만들었습니다", T.name, outline.length));
 }
 
 /* ── AI 덱 만들기: 프롬프트를 복사해 아무 AI에 붙여넣고, 돌아온 JSON 개요로 덱을 만듦 (서버·API 키 없음) ── */
 function aiPrompt(topic, n, extra) {
+  if (LANG === 'en') return `Create a presentation slide outline on the topic below. Reply with a single JSON object only (no explanation and no code fences).
+
+Topic: ${topic}
+Number of slides: ${n} (the first is the cover, the last is the closing)${extra ? `\nExtra requests: ${extra}` : ''}
+
+Format:
+{"title": "Presentation title", "slides": [
+  {"layout": "title", "title": "...", "sub": "...", "notes": "..."},
+  ...
+]}
+
+Layouts and their fields:
+- "title": title, sub (subtitle, presenter, date, etc.)
+- "section": kicker (e.g. "01"), title
+- "bullets": title, bullets (3–5 strings)
+- "two": title, left {"head": "...", "bullets": [...]}, right {"head": "...", "bullets": [...]}
+- "imageText": title, bullets (images are added by hand later)
+- "closing": title, sub
+
+Rules:
+- Put notes (speaker notes, 2–3 sentences) on every slide.
+- Keep each bullet under about 8 words; key phrases rather than sentences.
+- The first slide is "title", the last is "closing".
+- Use section dividers (section) only once or twice, and only for long talks.
+- Write everything in English.`;
   return `다음 주제로 발표 슬라이드 개요를 만들어 주세요. 답은 JSON 하나만 주세요 (설명 문장이나 코드 블록 표시 없이).
 
 주제: ${topic}
@@ -236,14 +261,14 @@ async function importPDF(file) {
   try { toast('PDF 읽는 도구를 불러오는 중…'); lib = await loadPDFJS(); }
   catch (e) { toast('PDF 도구를 불러오지 못했습니다 (인터넷 연결을 확인하세요)'); return; }
   try { pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise; }
-  catch (e) { toast('PDF를 열지 못했습니다: ' + (e.message || e)); return; }
+  catch (e) { toast(tr('PDF를 열지 못했습니다: ') + (e.message || e)); return; }
   const n = pdf.numPages, name = file.name.replace(/\.pdf$/i, ''), first = doc.path.length;
   const base = doc.objects.length ? boundsOf(doc.objects) : null, pos = arrangeSlides('row', n);
   if (base) pos.forEach(p => { p.x += base.x - base.w / 2 + doc.W / 2; p.y += base.y + base.h / 2 + doc.H * 1.4; });
   /* 레티나 전체 화면에서도 선명하도록 슬라이드 폭의 2배(1920→3840px), 한 장 최대 1600만 화소 */
   const target = doc.W * 2, maxPx = 16e6;
   for (let i = 1; i <= n; i++) {
-    toast(`PDF ${i}/${n}쪽 변환 중…`);
+    toast(tr('PDF {0}/{1}쪽 변환 중…', i, n));
     const page = await pdf.getPage(i), v1 = page.getViewport({ scale: 1 });
     let k = target / v1.width;
     if (v1.width * v1.height * k * k > maxPx) k = Math.sqrt(maxPx / (v1.width * v1.height));
@@ -263,5 +288,5 @@ async function importPDF(file) {
   pdf.destroy();
   activeStep = first;
   renderAll(); commit(); renderPathList(); fitAll(600);
-  toast(`PDF ${n}쪽을 슬라이드로 넣었습니다`);
+  toast(tr('PDF {0}쪽을 슬라이드로 넣었습니다', n));
 }

@@ -26,6 +26,7 @@ This presentation was built and exported with SIMPress itself. Rotate the live 3
 - **Spin CAD models in front of the audience** — drop in STEP, IGES, STL or GLB and orbit it with the mouse; hide or recolor individual parts.
 - **Copy from Excel → paste → animated chart** — paste a range straight into one of 8 SVG chart types.
 - **Paste from anywhere** — screenshots, web images, and shapes or drawings copied from Apple Freeform or Keynote come in with ⌘V (pasted as images).
+- **Korean / English editor** — the editor follows your browser language, and the Language menu switches it any time (remembered). Exported presentations and the AI-deck prompt follow the same setting.
 - **Multilingual with one click** — every word in the exported HTML is real text, so Chrome's page translation turns the whole presentation into English, Japanese, Chinese or any other language. Send the same file to an international audience.
 - **Presenter console** — notes, current/next slide and a timer in a separate window; presentation clickers (PageUp/PageDown) work.
 - **PDF handouts too** — one slide per page, text stays vector.
