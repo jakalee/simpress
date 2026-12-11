@@ -11,6 +11,7 @@ AI 에이전트에게 **작업지시서** 한 장과 자료(pptx·pdf·svg·영�
 - 순차 등장 효과
 - 슬라이드 사이 3D 비행 전환과 전체 보기
 - 발표자 노트(주 언어 + 번역, 발표 화면에서 P키로 보기)
+- (선택) 노트를 읽는 음성과 무한 자동 진행 — 전시회 부스용
 
 ---
 
@@ -31,6 +32,7 @@ AI 에이전트에게 **작업지시서** 한 장과 자료(pptx·pdf·svg·영�
   - `https://jakalee.github.io/simpress/skill/simpress-deck/deckgen/art.js`
   - `https://jakalee.github.io/simpress/skill/simpress-deck/deckgen/build.js`
   - `https://jakalee.github.io/simpress/skill/simpress-deck/deckgen/shots.js`
+  - `https://jakalee.github.io/simpress/skill/simpress-deck/deckgen/voice.py` (음성, 선택)
   - `https://jakalee.github.io/simpress/skill/simpress-deck/example/slides.js` (`notes.js`, `deck.config.json`도 같은 위치)
 
 ### 공통으로 필요한 것
@@ -100,7 +102,23 @@ node deckgen/shots.js example/out/example_deck.html   # → example/out/shots/s1
   3. HTML로 다시 내보냅니다.
 - **PDF:** simpress의 "PDF로 내보내기"를 쓰면 슬라이드마다 한 쪽씩 나옵니다.
 
-## 5. 자주 묻는 것
+## 5. 음성 넣기 — 전시회 무한 자동 발표
+
+발표자 노트를 음성으로 만들어 HTML에 넣습니다. 툴바 ▶(또는 A키)를 켜면 장마다 음성이 끝날 때 자연스럽게 다음 장으로 넘어가고, 마지막 장 뒤에는 처음부터 무한 반복합니다. 끄면 발표자가 직접 넘기는 보통 발표가 됩니다.
+
+```bash
+pip install supertonic            # 음성 엔진(약 400MB 모델은 첫 실행 때 받음), ffmpeg도 필요
+python deckgen/voice.py example/out/example_deck.html               # 주 언어(영어) 노트를 읽음
+python deckgen/voice.py example/out/example_deck.html --speak ko    # 한국어 번역을 읽음
+```
+
+- 목소리: 영어·한국어 모두 Supertonic `M1`(남성). `--voice F1`처럼 바꿀 수 있습니다.
+- 노트가 없는 장은 6초 머뭅니다(`--default 8`로 변경).
+- 전시 PC에서는 `덱.html?autoplay=1`로 열면 바로 시작합니다. 소리가 막히면 화면을 한 번 클릭하세요.
+- 내 목소리 프로필(Voicebox zip)로 한국어를 읽게 하려면 `--ko-profile profile.voicebox.zip` (느림).
+- 자세한 옵션은 `python deckgen/voice.py -h`, `SKILL.md` 7절.
+
+## 6. 자주 묻는 것
 
 - **글자가 넘쳐 보여요.** 운영체제마다 기본 글꼴 폭이 다릅니다. 발표할 PC에서 한 번 넘겨 보고, 넘치는 글자는 편집기에서 줄이세요.
 - **파일이 너무 커요.** 영상이 그대로 들어 있어서입니다. 영상을 짧게 자르거나 해상도를 낮추세요.
