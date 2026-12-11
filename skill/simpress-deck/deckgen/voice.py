@@ -12,7 +12,10 @@
   - deck.html?autoplay=1 로 열면 바로 자동 진행(전시용). 브라우저가 소리를 막으면 화면을 한 번 클릭.
 
 음성 엔진: Supertonic 3 (ONNX, CPU에서 빠름), 영어·한국어 모두 기본 목소리 M1.
-  pip install supertonic        (+ ffmpeg 필요)
+준비 점검·설치:
+  python voice.py --check       # 필요한 것이 있는지만 확인 (없으면 종료 코드 1)
+  python voice.py --install     # 없는 파이썬 패키지(supertonic, ffmpeg 대용 imageio-ffmpeg)를 pip로 설치
+  첫 음성 생성 때 Supertonic 모델(약 400MB)을 Hugging Face에서 받는다 (~/.cache/supertonic3).
 한국어를 Voicebox 프로필(Qwen3-TTS 목소리 복제)로 만들려면 --ko-profile profile.voicebox.zip
   (pip install qwen-tts torch, 느림: CPU에서 음성 1초당 수 초~10초)
 """
@@ -76,11 +79,86 @@ def clean(text):
     return re.sub(r'\s+', ' ', text).strip()
 
 
+# ── 준비 점검 ─────────────────────────────────────────────
+def has_module(name):
+    import importlib.util
+    return importlib.util.find_spec(name) is not None
+
+
+def ffmpeg_exe():
+    """PATH의 ffmpeg, 없으면 pip 패키지 imageio-ffmpeg에 든 ffmpeg"""
+    exe = shutil.which('ffmpeg')
+    if exe:
+        return exe
+    if has_module('imageio_ffmpeg'):
+        try:
+            import imageio_ffmpeg
+            return imageio_ffmpeg.get_ffmpeg_exe()
+        except Exception:
+            return None
+    return None
+
+
+def model_dir():
+    return Path(os.environ.get('SUPERTONIC_CACHE_DIR') or Path.home() / '.cache' / 'supertonic3')
+
+
+def requirements(qwen):
+    """[(이름, 있음?, pip 패키지 또는 None, 안내)]"""
+    reqs = [
+        ('supertonic', has_module('supertonic'), 'supertonic', '음성 엔진'),
+        ('soundfile', has_module('soundfile'), 'soundfile', 'wav 쓰기'),
+        ('ffmpeg', ffmpeg_exe() is not None, 'imageio-ffmpeg', 'mp3 변환 (PATH의 ffmpeg 또는 pip imageio-ffmpeg)'),
+    ]
+    if qwen:
+        reqs += [('qwen_tts', has_module('qwen_tts'), 'qwen-tts', '--ko-profile 목소리 복제'),
+                 ('torch', has_module('torch'), 'torch', '--ko-profile 목소리 복제')]
+    return reqs
+
+
+def preflight(qwen, install, report):
+    reqs = requirements(qwen)
+    missing = [r for r in reqs if not r[1]]
+    if report or missing:
+        log('python: %s' % sys.executable)
+        for name, ok, _, why in reqs:
+            log('  %s %-11s %s' % ('✓' if ok else '✗', name, why))
+        md = model_dir()
+        got = md.exists() and any(md.rglob('*.onnx'))
+        log('  %s %-11s %s' % ('✓' if got else '·', 'model', '%s%s' % (md, '' if got else ' — 없음: 첫 생성 때 약 400MB 내려받음')))
+    if not missing:
+        return True
+    pkgs = [r[2] for r in missing]
+    if not install:
+        log('\n없는 것이 있습니다. 설치: %s -m pip install %s' % (sys.executable, ' '.join(pkgs)))
+        log('또는 python voice.py --install')
+        return False
+    log('\n설치: pip install %s' % ' '.join(pkgs))
+    r = subprocess.run([sys.executable, '-m', 'pip', 'install', '-q'] + pkgs)
+    if r.returncode != 0:
+        log('pip 설치 실패. 프록시 뒤라면 HTTPS_PROXY를 설정하고 다시 시도하세요.')
+        return False
+    import importlib
+    importlib.invalidate_caches()
+    still = [r[0] for r in requirements(qwen) if not r[1]]
+    if still:
+        log('설치 후에도 없음: %s' % ', '.join(still))
+        return False
+    log('설치 완료')
+    return True
+
+
 # ── 음성 엔진 ─────────────────────────────────────────────
 class Supertonic:
     def __init__(self, voice, speed, steps):
         from supertonic import TTS
-        self.tts = TTS()
+        try:
+            self.tts = TTS()
+        except Exception as e:
+            sys.exit('Supertonic 모델을 불러오지 못했습니다: %s\n'
+                     '  - 첫 실행이면 Hugging Face(huggingface.co)에서 약 400MB를 받습니다. 프록시 뒤라면 HTTPS_PROXY를 설정하세요.\n'
+                     '  - 인터넷이 막힌 PC라면 다른 PC의 %s 폴더를 같은 위치에 복사하거나, SUPERTONIC_CACHE_DIR로 그 폴더를 지정하세요.'
+                     % (e, model_dir()))
         self.style = self.tts.get_voice_style(voice) if not voice.endswith('.json') else self.tts.get_voice_style_from_path(voice)
         self.speed, self.steps = speed, steps
         self.sr = self.tts.sample_rate
@@ -122,13 +200,16 @@ def to_mp3(wav, sr, dst, bitrate):
     with tempfile.TemporaryDirectory() as td:
         src = os.path.join(td, 'a.wav')
         sf.write(src, wav, sr)
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-ac', '1', '-b:a', bitrate, str(dst)], check=True)
+        subprocess.run([ffmpeg_exe(), '-y', '-loglevel', 'error', '-i', src, '-ac', '1', '-b:a', bitrate, str(dst)], check=True)
 
 
 def duration(mp3):
-    r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(mp3)],
-                       capture_output=True, text=True, check=True)
-    return float(r.stdout.strip())
+    """ffmpeg -i 의 'Duration: 00:00:47.30' 줄로 길이를 읽음 (ffprobe 없이)"""
+    r = subprocess.run([ffmpeg_exe(), '-hide_banner', '-i', str(mp3)], capture_output=True, text=True)
+    m = re.search(r'Duration:\s*(\d+):(\d+):([\d.]+)', r.stderr)
+    if not m:
+        sys.exit('mp3 길이를 읽지 못했습니다: %s' % mp3)
+    return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
 
 
 # ── 발표 화면 런타임 (HTML에 들어감) ──────────────────────
@@ -192,7 +273,7 @@ def inject(doc, data):
 
 def main():
     ap = argparse.ArgumentParser(description='simpress 발표자 노트 → 음성 → 자동 진행 HTML')
-    ap.add_argument('html', help='simpress 발표 HTML (build.js 결과)')
+    ap.add_argument('html', nargs='?', help='simpress 발표 HTML (build.js 결과)')
     ap.add_argument('-o', '--out', help='저장할 HTML (기본: 입력 파일에 덮어씀)')
     ap.add_argument('--voice', default='M1', help='Supertonic 목소리 M1–M5/F1–F5 또는 스타일 json (기본 M1)')
     ap.add_argument('--speak', default='first', choices=['first', 'ko', 'en'],
@@ -208,10 +289,18 @@ def main():
     ap.add_argument('--ko-profile', help='한국어를 이 Voicebox 프로필(zip)로 복제해서 읽음 (Qwen3-TTS, 느림)')
     ap.add_argument('--qwen-model', default='Qwen/Qwen3-TTS-12Hz-1.7B-Base')
     ap.add_argument('--list', action='store_true', help='장마다 읽을 언어·글자 수만 보여 주고 끝냄')
+    ap.add_argument('--check', action='store_true', help='필요한 것(패키지·ffmpeg·모델)이 있는지만 확인')
+    ap.add_argument('--install', action='store_true', help='없는 파이썬 패키지를 pip로 설치한 뒤 계속')
     a = ap.parse_args()
 
-    if not shutil.which('ffmpeg') or not shutil.which('ffprobe'):
-        sys.exit('ffmpeg가 필요합니다 (맥: brew install ffmpeg)')
+    if a.check or a.install or not a.list:
+        ok = preflight(bool(a.ko_profile), a.install, a.check)
+        if a.check or (a.install and not a.html):
+            sys.exit(0 if ok else 1)
+        if not ok:
+            sys.exit(1)
+    if not a.html:
+        ap.error('발표 HTML 경로를 주세요.')
     src = Path(a.html)
     doc = src.read_text(encoding='utf-8')
     notes = read_notes(doc)

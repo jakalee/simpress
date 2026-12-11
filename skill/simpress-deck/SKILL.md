@@ -65,7 +65,9 @@ description: 작업지시서(자료 경로·청중·언어·분량·톤)를 받�
    - `slides.js`
    - `notes.js`
 6. **검수** (5절): `node deckgen/shots.js <폴더>/out/<이름>.html`. 모든 장을 직접 보고 고친 다음 다시 빌드한다.
-7. **음성** (작업지시서에 [음성]이 있거나 전시·자동 발표용일 때, 7절): `python deckgen/voice.py <폴더>/out/<이름>.html`.
+7. **음성** (작업지시서에 [음성]이 있거나 전시·자동 발표용일 때, 7절)
+   1. 준비 점검: `python deckgen/voice.py --check`. ✗가 있으면 `python deckgen/voice.py --install`로 설치한다. 그래도 안 되면 무엇이 막혔는지 사용자에게 알리고 음성 없이 전달한다.
+   2. 생성: `python deckgen/voice.py <폴더>/out/<이름>.html` (`--speak ko|en`으로 읽을 언어 선택).
 8. **전달**: HTML과 JSON을 저장 위치에 둔다. 끝에 구성 표와 발표 전 확인할 점(출처 허락, 소개 문장, 파일 크기, OS별 글꼴 차이)을 알린다.
 
 ## 3. 자료 읽는 법
@@ -138,7 +140,10 @@ description: 작업지시서(자료 경로·청중·언어·분량·톤)를 받�
 `deckgen/voice.py`가 장마다 발표자 노트를 읽어 mp3를 만들고, 완성된 발표 HTML 안에 넣는다. 파일 하나 그대로 오프라인에서 돈다. 다시 돌려도 이전 음성을 바꿔 넣을 뿐 겹치지 않는다. **편집기에서 HTML을 다시 내보내면 음성이 빠지므로 빌드 뒤에 다시 돌린다.**
 
 - 엔진: Supertonic 3 (ONNX, CPU에서 1분 음성을 십여 초 안에 만듦). 영어·한국어 모두 기본 목소리 `M1`(남성).
-  - 설치: `pip install supertonic` 와 ffmpeg. 첫 실행 때 모델(약 400MB)을 내려받는다.
+  - 준비: 스킬을 설치해도 파이썬 패키지는 따로 깔아야 한다. 음성 단계 전에 **반드시** `python deckgen/voice.py --check`를 먼저 돌린다.
+    - 필요한 것: `supertonic`, `soundfile`, ffmpeg(PATH에 없으면 pip `imageio-ffmpeg`에 든 것을 씀). `--install`이 없는 것을 pip로 설치한다. brew·apt·관리자 권한은 필요 없다.
+    - 모델(약 400MB)은 첫 생성 때 Hugging Face에서 `~/.cache/supertonic3`로 받는다. 프록시 뒤라면 `HTTPS_PROXY`를 설정한다. 인터넷이 막힌 PC는 다른 PC의 그 폴더를 복사하거나 `SUPERTONIC_CACHE_DIR`로 지정한다.
+    - `--check`·`--install`은 지금 실행하는 `python`에 설치한다. 가상환경을 쓰면 그 환경의 python으로 돌린다.
   - 다른 목소리: `--voice M2`…`M5`, `F1`…`F5`.
 - 읽을 부분: 노트가 `[주 언어, 번역]`이면 기본은 주 언어(`--speak first`). 한국어 관객이면 `--speak ko`, 영어면 `--speak en`.
 - 발표 화면 동작:
@@ -146,6 +151,6 @@ description: 작업지시서(자료 경로·청중·언어·분량·톤)를 받�
   - 노트가 없는 장은 6초(`--default`), 전체 보기는 4초(`--overview`, 반복에서 빼려면 `--skip-overview`).
   - 다시 ▶(||) 또는 A키: 끄기. 음성이 멈추고 발표자가 방향키·클릭으로 직접 진행한다(음성 없음).
   - `덱.html?autoplay=1`로 열면 바로 자동 진행한다. 브라우저가 소리를 막으면 "클릭하면 음성이 나옵니다"가 뜨고, 한 번 클릭하면 이어진다. 전시 PC 크롬을 `--autoplay-policy=no-user-gesture-required --kiosk`로 띄우면 클릭도 필요 없다.
-- 목소리 복제(선택): `--ko-profile 프로필.voicebox.zip`이면 한국어 노트만 Voicebox 프로필 목소리(Qwen3-TTS)로 만든다. `pip install qwen-tts torch` 필요. CPU에서는 음성 1초에 몇 초~10초 걸려 느리다.
+- 목소리 복제(선택): `--ko-profile 프로필.voicebox.zip`이면 한국어 노트만 Voicebox 프로필 목소리(Qwen3-TTS)로 만든다. `pip install qwen-tts torch` 필요(`--check --ko-profile …`로 확인). CPU에서는 음성 1초에 몇 초~10초 걸려 느리다.
 - 확인: `--list`로 장마다 읽을 언어와 글자 수를 먼저 본다. 노트에 숫자·기호·약어가 많으면 읽히는 대로 풀어 쓴다(예: "3.5kW" → "3.5 킬로와트", "JMAG" → 한국어 노트에서는 "제이맥"). 같은 노트는 `~/.cache/simpress-voice`에 캐시되어 고친 장만 다시 만든다.
 - 파일 크기: 64kbps mp3 기준 음성 1분에 약 0.5MB가 HTML에 더해진다.

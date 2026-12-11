@@ -107,11 +107,13 @@ node deckgen/shots.js example/out/example_deck.html   # → example/out/shots/s1
 발표자 노트를 음성으로 만들어 HTML에 넣습니다. 툴바 ▶(또는 A키)를 켜면 장마다 음성이 끝날 때 자연스럽게 다음 장으로 넘어가고, 마지막 장 뒤에는 처음부터 무한 반복합니다. 끄면 발표자가 직접 넘기는 보통 발표가 됩니다.
 
 ```bash
-pip install supertonic            # 음성 엔진(약 400MB 모델은 첫 실행 때 받음), ffmpeg도 필요
+python deckgen/voice.py --check     # 준비됐는지 확인 (음성 엔진·ffmpeg·모델)
+python deckgen/voice.py --install   # 없는 것을 pip로 설치 (brew·관리자 권한 필요 없음)
 python deckgen/voice.py example/out/example_deck.html               # 주 언어(영어) 노트를 읽음
 python deckgen/voice.py example/out/example_deck.html --speak ko    # 한국어 번역을 읽음
 ```
 
+- 스킬을 설치해도 음성 엔진은 따로 깔아야 합니다. 에이전트는 SKILL.md에 따라 `--check` → `--install` 순서로 알아서 준비합니다. 모델(약 400MB)은 첫 생성 때 내려받습니다.
 - 목소리: 영어·한국어 모두 Supertonic `M1`(남성). `--voice F1`처럼 바꿀 수 있습니다.
 - 노트가 없는 장은 6초 머뭅니다(`--default 8`로 변경).
 - 전시 PC에서는 `덱.html?autoplay=1`로 열면 바로 시작합니다. 소리가 막히면 화면을 한 번 클릭하세요.
