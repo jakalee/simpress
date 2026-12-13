@@ -1,6 +1,8 @@
 /* export.js — impress.js 프레젠테이션 만들기, 테스트 실행, 저장·불러오기 */
 const SHOW_CSS = `
 html,body{margin:0;height:100%;overflow:hidden;background:var(--c-bg)}
+html.zc-rot,html.zc-rot body{overscroll-behavior:none;touch-action:none}
+html.zc-rot body{position:fixed;left:0;top:0;transform-origin:0 0}
 .step{position:absolute;left:0;top:0;width:var(--pw);height:var(--ph);pointer-events:none;outline:0}
 .notes{display:none}
 .o[data-step]{cursor:zoom-in}
@@ -47,7 +49,49 @@ var preview=window.parent!==window&&location.hash.indexOf('#/')!==0;
 if(preview)document.body.classList.add('zc-preview');
 var data=JSON.parse(document.getElementById('zc-data').textContent);
 document.querySelectorAll('[data-a]').forEach(function(el){var a=data.assets[el.getAttribute('data-a')];if(a)el.src=a;});
+/* 휴대폰·태블릿: 세로로 들면 화면을 90° 돌려 가로로 보여 줌.
+   impress는 window.innerWidth/innerHeight로 배율을 정하므로, 돌린 동안에는 두 값을 바꿔서 알려 줌 */
+var de=document.documentElement,rot=false;
+var mob=!preview&&(('ontouchstart' in window)||navigator.maxTouchPoints>0)&&window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+var VW=function(){return de.clientWidth||screen.width;},VH=function(){return de.clientHeight||screen.height;};
+if(mob){try{
+  Object.defineProperty(window,'innerWidth',{configurable:true,get:function(){return rot?VH():VW();}});
+  Object.defineProperty(window,'innerHeight',{configurable:true,get:function(){return rot?VW():VH();}});
+}catch(err){mob=false;}}
+function setRot(){
+  if(!mob)return false;
+  var w=VW(),h=VH(),r=h>w,b=document.body,changed=r!==rot;
+  rot=r;de.classList.toggle('zc-rot',r);
+  b.style.width=r?h+'px':'';b.style.height=r?w+'px':'100%';
+  b.style.transform=r?'translateX('+w+'px) rotate(90deg)':'';
+  return changed;
+}
+setRot();
+if(mob){
+  var refit=function(){setTimeout(function(){setRot();window.scrollTo(0,0);window.dispatchEvent(new Event('resize'));},120);};
+  window.addEventListener('orientationchange',refit);
+  if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(setRot())refit();});
+  /* 돌린 화면에서는 손가락의 위·아래가 슬라이드의 오른쪽·왼쪽: 직접 받아서 넘김 */
+  var sx=0,sy=0;
+  window.addEventListener('touchstart',function(e){if(!rot)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;e.stopPropagation();},true);
+  window.addEventListener('touchmove',function(e){if(rot)e.stopPropagation();},true);
+  window.addEventListener('touchend',function(e){
+    if(!rot)return;e.stopPropagation();
+    var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+    if(Math.abs(dy)>40&&Math.abs(dy)>Math.abs(dx)){if(dy<0)impress().next();else impress().prev();}
+  },true);
+  /* 안드로이드: 첫 탭에 전체 화면 + 가로 고정을 시도 (지원하지 않으면 위의 돌리기로 보여 줌) */
+  var lockOnce=function(){
+    document.removeEventListener('click',lockOnce,true);
+    if(de.requestFullscreen&&screen.orientation&&screen.orientation.lock)
+      de.requestFullscreen().then(function(){return screen.orientation.lock('landscape');}).then(refit).catch(function(){});
+  };
+  document.addEventListener('click',lockOnce,true);
+}
 var api=impress();api.init();
+setRot();   /* init이 body 높이를 100%로 덮어쓰므로 돌린 크기를 다시 적용 */
+/* 모바일 브라우저가 처음에 페이지를 축소해 잡은 배율을 버리고, 실제 화면 크기로 다시 맞춤 */
+window.scrollTo(0,0);setTimeout(function(){window.dispatchEvent(new Event('resize'));},300);
 /* 콘솔 미리보기는 '#step-3' 주소를 쓰므로 브라우저가 그 요소로 페이지를 스크롤해 화면이 어긋남.
    크롬은 file://을 다른 출처로 봐서 콘솔 쪽에서 되돌릴 수 없으니, 문서 스스로 스크롤을 0에 고정 */
 var noScroll=function(){var b=document.body,d=document.documentElement;if(window.scrollX||window.scrollY)window.scrollTo(0,0);b.scrollTop=b.scrollLeft=d.scrollTop=d.scrollLeft=0;};
@@ -224,7 +268,7 @@ function buildShowHTML() {
   const run3D = has3D ? `<script type="module">${modelRuntime().replace(/<\/script/gi, '<\\/script')}<\/script>` : '';
   const runEmb = doc.objects.some(o => o.type === 'embed') ? `<script>${embedRuntime().replace(/<\/script/gi, '<\\/script')}<\/script>` : '';
   return `<!doctype html>
-<html lang="${LANG}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="${LANG}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no">
 <title>${esc(doc.title)}</title>
 <style>:root{${themeVars()};--pw:${doc.W}px;--ph:${doc.H}px}${OBJ_CSS}${SHOW_CSS}</style>${head3D}</head>
 <body class="impress-not-supported">
