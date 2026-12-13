@@ -7935,15 +7935,34 @@ const SHOW_RUNTIME = `
 var preview=window.parent!==window&&location.hash.indexOf('#/')!==0;
 if(preview)document.body.classList.add('zc-preview');
 var data=JSON.parse(document.getElementById('zc-data').textContent);
-document.querySelectorAll('[data-a]').forEach(function(el){var a=data.assets[el.getAttribute('data-a')];if(a)el.src=a;});
+var setSrc=function(el){var a=data.assets[el.getAttribute('data-a')];if(a&&el.getAttribute('src')!==a)el.src=a;};
+/* 휴대폰·태블릿은 메모리가 작아 모든 장의 그림·움직이는 배경을 한꺼번에 3D로 올리면 브라우저가 페이지를 죽임(iOS: '문제가 발생해 다시 로드').
+   그래서 지금 장과 앞뒤 장의 객체만 보이고 그림을 불러오며, 나머지는 숨기고 그림을 내려놓음 */
+var lite=!preview&&(('ontouchstart' in window)||navigator.maxTouchPoints>0)&&!!window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+var stepIds=[].map.call(document.querySelectorAll('.step'),function(s){return s.id;}).filter(function(id){return id!=='overview';});
+var showNear=function(id){
+  var i=stepIds.indexOf(id);if(i<0)return;
+  var keep={};keep[stepIds[i]]=1;if(i>0)keep[stepIds[i-1]]=1;if(i<stepIds.length-1)keep[stepIds[i+1]]=1;
+  document.querySelectorAll('.o[data-step]').forEach(function(o){
+    var on=!!keep[o.getAttribute('data-step')];
+    o.style.display=on?'':'none';
+    o.querySelectorAll('[data-a]').forEach(function(el){if(on)setSrc(el);else if(el.tagName==='IMG'&&el.getAttribute('src'))el.removeAttribute('src');});
+  });
+};
+if(lite){
+  document.querySelectorAll('.o[data-step]').forEach(function(o){o.style.display='none';});
+  document.querySelectorAll('.o:not([data-step]) [data-a]').forEach(setSrc);   // 영상처럼 단계가 없는 객체는 바로
+  document.addEventListener('impress:stepenter',function(e){showNear(e.target.id);});
+}else document.querySelectorAll('[data-a]').forEach(setSrc);
 /* 휴대폰·태블릿: 세로로 들면 화면을 90° 돌려 가로로 보여 줌.
    impress는 window.innerWidth/innerHeight로 배율을 정하므로, 돌린 동안에는 두 값을 바꿔서 알려 줌 */
 var de=document.documentElement,rot=false;
-var mob=!preview&&(('ontouchstart' in window)||navigator.maxTouchPoints>0)&&window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+var mob=lite;
 var VW=function(){return de.clientWidth||screen.width;},VH=function(){return de.clientHeight||screen.height;};
 if(mob){try{
   Object.defineProperty(window,'innerWidth',{configurable:true,get:function(){return rot?VH():VW();}});
   Object.defineProperty(window,'innerHeight',{configurable:true,get:function(){return rot?VW():VH();}});
+  rot=true;if(window.innerWidth!==VH())mob=false;rot=false;   /* 바꿔치기가 먹지 않는 브라우저면 돌리지 않음 */
 }catch(err){mob=false;}}
 function setRot(){
   if(!mob)return false;
@@ -7976,6 +7995,8 @@ if(mob){
   document.addEventListener('click',lockOnce,true);
 }
 var api=impress();api.init();
+/* 모바일은 전체 보기(모든 장)로 시작하지 않고 첫 장부터 */
+if(lite&&(!location.hash||location.hash.indexOf('overview')>=0))api.goto(stepIds[0],0);
 setRot();   /* init이 body 높이를 100%로 덮어쓰므로 돌린 크기를 다시 적용 */
 /* 모바일 브라우저가 처음에 페이지를 축소해 잡은 배율을 버리고, 실제 화면 크기로 다시 맞춤 */
 window.scrollTo(0,0);setTimeout(function(){window.dispatchEvent(new Event('resize'));},300);
